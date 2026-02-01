@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.concurrency import asynccontextmanager
 from app.api.routes import router
+import app.configs
 
 
 @asynccontextmanager
