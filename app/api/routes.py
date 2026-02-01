@@ -2,7 +2,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from app.services.chat_service import generate_response
+from app.services.chat_service import generate_response, GenerateResponseBody
 
 
 import logging
@@ -13,9 +13,9 @@ router = APIRouter()
 
 
 @router.post("/api/chat")
-async def chat_stream():
+async def chat_stream(body: GenerateResponseBody):
     try:
-        return await generate_response()
+        return await generate_response(body)
     except Exception as e:
 
         logger.exception("Error in chat_stream: %s", str(e))
