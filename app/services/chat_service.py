@@ -4,6 +4,8 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from app.agents.chat import chat_agent
 from openai.types.responses import ResponseTextDeltaEvent
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncEngine
+from agents.extensions.memory.sqlalchemy_session import SQLAlchemySession
 
 
 class GenerateResponseBody(BaseModel):
@@ -12,11 +14,14 @@ class GenerateResponseBody(BaseModel):
         None, description="Optional session ID for the chat.")
 
 
-async def generate_response(body: GenerateResponseBody):
+async def generate_response(body: GenerateResponseBody, engine: AsyncEngine) -> StreamingResponse:
 
     session = None
     if body.session_id is not None:
-        session = SQLiteSession(body.session_id)
+        session = SQLAlchemySession(
+            body.session_id,
+            engine=engine,
+        )
 
     result = Runner.run_streamed(
         chat_agent, input=body.input, session=session)
