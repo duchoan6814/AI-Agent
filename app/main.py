@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.concurrency import asynccontextmanager
 from app.api.routes import router
-import app.configs
+from app.api.auth_middleware import AuthMiddleware
 
 
 @asynccontextmanager
@@ -11,5 +11,5 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Python Service", lifespan=lifespan)
-# app.add_middleware(AuthMiddleware)
+app.add_middleware(AuthMiddleware)
 app.include_router(router)
